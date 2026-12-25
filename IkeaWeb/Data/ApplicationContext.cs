@@ -1,0 +1,87 @@
+﻿using IkeaWeb.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using System.Reflection.Emit;
+
+namespace IkeaWeb.Data;
+
+public class ApplicationContext
+    : IdentityDbContext<ApplicationUser>
+{
+    public ApplicationContext(
+        DbContextOptions<ApplicationContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<Product> Products { get; set; }
+
+    public DbSet<Category> Categories { get; set; }
+
+    public DbSet<Color> Colors { get; set; }
+
+    public DbSet<Material> Materials { get; set; }
+
+    public DbSet<Room> Rooms { get; set; }
+
+    public DbSet<ProductImage> ProductImages { get; set; }
+
+    public DbSet<ProductRoom> ProductRooms { get; set; }
+
+    protected override void OnModelCreating(
+        ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Product>()
+            .HasIndex(p => p.ArticleNumber)
+            .IsUnique();
+
+        modelBuilder.Entity<Category>()
+            .HasOne(c => c.Parent)
+            .WithMany(c => c.Subcategories)
+            .HasForeignKey(c => c.ParentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Product>()
+            .HasOne(p => p.Category)
+            .WithMany(c => c.Products)
+            .HasForeignKey(p => p.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Product>()
+            .HasOne(p => p.Color)
+            .WithMany(c => c.Products)
+            .HasForeignKey(p => p.ColorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Product>()
+            .HasOne(p => p.Material)
+            .WithMany(m => m.Products)
+            .HasForeignKey(p => p.MaterialId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ProductImage>()
+            .HasOne(i => i.Product)
+            .WithMany(p => p.Images)
+            .HasForeignKey(i => i.ProductId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ProductRoom>()
+            .HasKey(pr => new
+            {
+                pr.ProductId,
+                pr.RoomId
+            });
+
+        modelBuilder.Entity<ProductRoom>()
+            .HasOne(pr => pr.Product)
+            .WithMany(p => p.ProductRooms)
+            .HasForeignKey(pr => pr.ProductId);
+
+        modelBuilder.Entity<ProductRoom>()
+            .HasOne(pr => pr.Room)
+            .WithMany(r => r.ProductRooms)
+            .HasForeignKey(pr => pr.RoomId);
+    }
+}
