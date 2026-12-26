@@ -77,9 +77,28 @@
                 Пошук
             </label>
 
-            <input asp-for="Search"
-                   class="form-control"
-                   placeholder="Назва товару або артикул" />
+            <div data-search-suggestions
+                 data-suggestions-url="@Url.Action("Suggestions", "Search")">
+
+                <input asp-for="Search"
+                       class="form-control"
+                       autocomplete="off"
+                       maxlength="100"
+                       placeholder="Назва товару або артикул"
+                       aria-controls="catalog-search-results" />
+
+                <div data-search-status
+                     class="small text-muted"
+                     role="status">
+                </div>
+
+                <ul id="catalog-search-results"
+                    data-search-results
+                    class="list-unstyled border rounded"
+                    hidden>
+                </ul>
+
+            </div>
 
         </div>
 
@@ -448,3 +467,8 @@ else
         </nav>
     }
 }
+
+<script src="~/js/catalog-search.js"
+        asp-append-version="true"
+        defer>
+</script>
