@@ -1,0 +1,162 @@
+﻿@model IkeaWeb.ViewModels.Products.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<nav>
+    <a asp-controller="Catalog"
+       asp-action="Index">
+        Каталог
+    </a>
+
+    /
+
+    <a asp-controller="Catalog"
+       asp-action="Index"
+       asp-route-categoryId="@Model.CategoryId">
+        @Model.Product.CategoryName
+    </a>
+
+    / @Model.Product.Name
+</nav>
+
+<hr />
+
+<div class="row">
+
+    <div class="col-md-6">
+
+        <img src="@Model.Product.ImageUrl"
+             alt="@Model.Product.Name"
+             class="img-fluid rounded" />
+
+        @if (Model.Images.Count > 1)
+        {
+            <div class="row mt-3">
+
+                @foreach (var image in Model.Images)
+                {
+                    <div class="col-3 mb-2">
+
+                        <a href="@image.ImageUrl"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <img src="@image.ImageUrl"
+                                 alt="@image.AltText"
+                                 class="img-fluid rounded" />
+
+                        </a>
+
+                    </div>
+                }
+
+            </div>
+        }
+
+    </div>
+
+    <div class="col-md-6">
+
+        @if (Model.Product.IsFeatured)
+        {
+            <span class="badge bg-warning text-dark">
+                TOP
+            </span>
+        }
+
+        <h1>@Model.Product.Name</h1>
+
+        <p>
+            Артикул: @Model.Product.ArticleNumber
+        </p>
+
+        <p>@Model.Product.Description</p>
+
+        @if (Model.Product.HasDiscount)
+        {
+            <del>
+                @(Model.Product.OldPrice?.ToString("F2")) $
+            </del>
+
+            <span class="badge bg-danger">
+                -@Model.Product.DiscountPercentage%
+            </span>
+        }
+
+        <h2>
+            @Model.Product.Price.ToString("F2") $
+        </h2>
+
+        @if (Model.Product.InStock)
+        {
+            <p class="text-success">
+                В наявності:
+                @Model.Product.StockQuantity шт.
+            </p>
+        }
+        else
+        {
+            <p class="text-danger">
+                Немає в наявності
+            </p>
+        }
+
+        <hr />
+
+        <h3>Характеристики</h3>
+
+        <table class="table">
+
+            <tbody>
+
+                <tr>
+                    <th>Категорія</th>
+                    <td>@Model.Product.CategoryName</td>
+                </tr>
+
+                <tr>
+                    <th>Колір</th>
+                    <td>@Model.ColorName</td>
+                </tr>
+
+                <tr>
+                    <th>Матеріал</th>
+                    <td>@Model.MaterialName</td>
+                </tr>
+
+                <tr>
+                    <th>Габарити</th>
+                    <td>
+                        @(Model.Dimensions ?? "Не вказано")
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Кімнати</th>
+                    <td>
+                        @string.Join(", ", Model.Rooms)
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Артикул</th>
+                    <td>@Model.Product.ArticleNumber</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <a asp-controller="Catalog"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Повернутися до каталогу
+
+        </a>
+
+    </div>
+
+</div>

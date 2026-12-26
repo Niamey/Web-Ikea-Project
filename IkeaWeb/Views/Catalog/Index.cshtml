@@ -77,9 +77,15 @@ else
             <div class="col-md-3 mb-4">
                 <div class="card h-100">
 
-                    <img src="@product.ImageUrl"
-                         alt="@product.Name"
-                         class="card-img-top" />
+                    <a asp-controller="Products"
+                       asp-action="Details"
+                       asp-route-id="@product.Id">
+
+                        <img src="@product.ImageUrl"
+                             alt="@product.Name"
+                             class="card-img-top" />
+
+                    </a>
 
                     <div class="card-body">
 
@@ -97,7 +103,15 @@ else
                             </span>
                         }
 
-                        <h5>@product.Name</h5>
+                        <h5>
+                            <a asp-controller="Products"
+                               asp-action="Details"
+                               asp-route-id="@product.Id">
+
+                                @product.Name
+
+                            </a>
+                        </h5>
 
                         <p>@product.Description</p>
 
