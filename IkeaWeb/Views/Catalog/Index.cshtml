@@ -1,80 +1,304 @@
-﻿@model IkeaWeb.ViewModels.Catalog.CatalogViewModel
+﻿@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model IkeaWeb.ViewModels.Catalog.CatalogViewModel
 
 @{
     ViewData["Title"] = "Каталог товарів";
+
+    var routeValues = new Dictionary<string, string>();
+
+    if (!string.IsNullOrWhiteSpace(Model.Search))
+    {
+        routeValues["search"] = Model.Search;
+    }
+
+    if (Model.CategoryId.HasValue)
+    {
+        routeValues["categoryId"] =
+            Model.CategoryId.Value.ToString();
+    }
+
+    if (Model.RoomId.HasValue)
+    {
+        routeValues["roomId"] =
+            Model.RoomId.Value.ToString();
+    }
+
+    if (Model.ColorId.HasValue)
+    {
+        routeValues["colorId"] =
+            Model.ColorId.Value.ToString();
+    }
+
+    if (Model.MaterialId.HasValue)
+    {
+        routeValues["materialId"] =
+            Model.MaterialId.Value.ToString();
+    }
+
+    if (Model.MinPrice.HasValue)
+    {
+        routeValues["minPrice"] =
+            Model.MinPrice.Value.ToString(
+                CultureInfo.InvariantCulture);
+    }
+
+    if (Model.MaxPrice.HasValue)
+    {
+        routeValues["maxPrice"] =
+            Model.MaxPrice.Value.ToString(
+                CultureInfo.InvariantCulture);
+    }
+
+    if (Model.InStockOnly)
+    {
+        routeValues["inStockOnly"] = "true";
+    }
+
+    routeValues["sortBy"] = Model.SortBy;
 }
 
 <h1>Каталог товарів</h1>
 
-<p>Знайдено товарів: @Model.TotalProducts</p>
+<form asp-controller="Catalog"
+      asp-action="Index"
+      method="get">
 
-<h2>Категорії</h2>
+    <div asp-validation-summary="All"
+         class="text-danger">
+    </div>
 
-<a asp-controller="Catalog"
-   asp-action="Index">
-    Усі товари
-</a>
+    <div class="row g-3">
 
-<ul>
-    @foreach (var category in Model.Categories
-        .Where(c => c.ParentId == null))
-    {
-        <li>
-            <a asp-controller="Catalog"
-               asp-action="Index"
-               asp-route-categoryId="@category.Id"
-               asp-route-roomId="@Model.RoomId">
-                @category.Name
-            </a>
+        <div class="col-md-12">
 
-            <ul>
-                @foreach (var subcategory in Model.Categories
-                    .Where(c => c.ParentId == category.Id))
+            <label asp-for="Search"
+                   class="form-label">
+                Пошук
+            </label>
+
+            <input asp-for="Search"
+                   class="form-control"
+                   placeholder="Назва товару або артикул" />
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="CategoryId"
+                   class="form-label">
+                Категорія
+            </label>
+
+            <select asp-for="CategoryId"
+                    class="form-select">
+
+                <option value="">
+                    Усі категорії
+                </option>
+
+                @foreach (var category in Model.Categories
+                    .Where(c => c.ParentId == null))
                 {
-                    <li>
-                        <a asp-controller="Catalog"
-                           asp-action="Index"
-                           asp-route-categoryId="@subcategory.Id"
-                           asp-route-roomId="@Model.RoomId">
-                            @subcategory.Name
-                        </a>
-                    </li>
+                    <optgroup label="@category.Name">
+
+                        <option value="@category.Id">
+                            Усі товари — @category.Name
+                        </option>
+
+                        @foreach (var subcategory in Model.Categories
+                            .Where(c => c.ParentId == category.Id))
+                        {
+                            <option value="@subcategory.Id">
+                                @subcategory.Name
+                            </option>
+                        }
+
+                    </optgroup>
                 }
-            </ul>
-        </li>
-    }
-</ul>
 
-<h2>Кімнати</h2>
+            </select>
 
-<ul>
-    @foreach (var room in Model.Rooms)
-    {
-        <li>
-            <a asp-controller="Catalog"
-               asp-action="Index"
-               asp-route-roomId="@room.Id"
-               asp-route-categoryId="@Model.CategoryId">
-                @room.Name
-            </a>
-        </li>
-    }
-</ul>
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="RoomId"
+                   class="form-label">
+                Кімната
+            </label>
+
+            <select asp-for="RoomId"
+                    asp-items="@(new SelectList(Model.Rooms, "Id", "Name"))"
+                    class="form-select">
+
+                <option value="">Усі кімнати</option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="ColorId"
+                   class="form-label">
+                Колір
+            </label>
+
+            <select asp-for="ColorId"
+                    asp-items="@(new SelectList(Model.Colors, "Id", "Name"))"
+                    class="form-select">
+
+                <option value="">Усі кольори</option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="MaterialId"
+                   class="form-label">
+                Матеріал
+            </label>
+
+            <select asp-for="MaterialId"
+                    asp-items="@(new SelectList(Model.Materials, "Id", "Name"))"
+                    class="form-select">
+
+                <option value="">Усі матеріали</option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="MinPrice"
+                   class="form-label">
+                Ціна від
+            </label>
+
+            <input asp-for="MinPrice"
+                   type="number"
+                   min="0"
+                   step="0.01"
+                   class="form-control" />
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="MaxPrice"
+                   class="form-label">
+                Ціна до
+            </label>
+
+            <input asp-for="MaxPrice"
+                   type="number"
+                   min="0"
+                   step="0.01"
+                   class="form-control" />
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="SortBy"
+                   class="form-label">
+                Сортування
+            </label>
+
+            <select asp-for="SortBy"
+                    class="form-select">
+
+                <option value="name">
+                    За назвою
+                </option>
+
+                <option value="price_asc">
+                    Від дешевих до дорогих
+                </option>
+
+                <option value="price_desc">
+                    Від дорогих до дешевих
+                </option>
+
+                <option value="popular">
+                    За популярністю
+                </option>
+
+                <option value="newest">
+                    Спочатку новинки
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="form-check mt-4">
+
+                <input asp-for="InStockOnly"
+                       class="form-check-input" />
+
+                <label asp-for="InStockOnly"
+                       class="form-check-label">
+
+                    Тільки в наявності
+
+                </label>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="mt-3">
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            Застосувати
+
+        </button>
+
+        <a asp-controller="Catalog"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Скинути фільтри
+
+        </a>
+
+    </div>
+
+</form>
 
 <hr />
 
-<h2>Товари</h2>
+<p>
+    Знайдено товарів: @Model.TotalProducts
+</p>
 
 @if (!Model.Products.Any())
 {
-    <p>Товарів не знайдено.</p>
+    <div class="alert alert-info">
+
+        Товарів за заданими параметрами не знайдено.
+
+    </div>
 }
 else
 {
     <div class="row">
+
         @foreach (var product in Model.Products)
         {
             <div class="col-md-3 mb-4">
+
                 <div class="card h-100">
 
                     <a asp-controller="Products"
@@ -99,11 +323,12 @@ else
                         @if (product.HasDiscount)
                         {
                             <span class="badge bg-danger">
-                                -@product.DiscountPercentage%
+                                -@(product.DiscountPercentage)%
                             </span>
                         }
 
                         <h5>
+
                             <a asp-controller="Products"
                                asp-action="Details"
                                asp-route-id="@product.Id">
@@ -111,6 +336,7 @@ else
                                 @product.Name
 
                             </a>
+
                         </h5>
 
                         <p>@product.Description</p>
@@ -126,7 +352,7 @@ else
                         @if (product.HasDiscount)
                         {
                             <del>
-                                @product.OldPrice?.ToString("F2") $
+                                @(product.OldPrice?.ToString("F2")) $
                             </del>
                         }
 
@@ -150,8 +376,75 @@ else
                         }
 
                     </div>
+
                 </div>
+
             </div>
         }
+
     </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4"
+             aria-label="Сторінки каталогу">
+
+            <ul class="pagination justify-content-center">
+
+                @if (Model.HasPreviousPage)
+                {
+                    var previousRoutes =
+                        new Dictionary<string, string>(routeValues)
+                        {
+                            ["page"] = (Model.Page - 1).ToString()
+                        };
+
+                    <li class="page-item">
+
+                        <a asp-controller="Catalog"
+                           asp-action="Index"
+                           asp-all-route-data="@previousRoutes"
+                           class="page-link">
+
+                            Попередня
+
+                        </a>
+
+                    </li>
+                }
+
+                <li class="page-item active">
+
+                    <span class="page-link">
+                        @Model.Page / @Model.TotalPages
+                    </span>
+
+                </li>
+
+                @if (Model.HasNextPage)
+                {
+                    var nextRoutes =
+                        new Dictionary<string, string>(routeValues)
+                        {
+                            ["page"] = (Model.Page + 1).ToString()
+                        };
+
+                    <li class="page-item">
+
+                        <a asp-controller="Catalog"
+                           asp-action="Index"
+                           asp-all-route-data="@nextRoutes"
+                           class="page-link">
+
+                            Наступна
+
+                        </a>
+
+                    </li>
+                }
+
+            </ul>
+
+        </nav>
+    }
 }
