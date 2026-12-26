@@ -1,0 +1,143 @@
+﻿@model IkeaWeb.ViewModels.Catalog.CatalogViewModel
+
+@{
+    ViewData["Title"] = "Каталог товарів";
+}
+
+<h1>Каталог товарів</h1>
+
+<p>Знайдено товарів: @Model.TotalProducts</p>
+
+<h2>Категорії</h2>
+
+<a asp-controller="Catalog"
+   asp-action="Index">
+    Усі товари
+</a>
+
+<ul>
+    @foreach (var category in Model.Categories
+        .Where(c => c.ParentId == null))
+    {
+        <li>
+            <a asp-controller="Catalog"
+               asp-action="Index"
+               asp-route-categoryId="@category.Id"
+               asp-route-roomId="@Model.RoomId">
+                @category.Name
+            </a>
+
+            <ul>
+                @foreach (var subcategory in Model.Categories
+                    .Where(c => c.ParentId == category.Id))
+                {
+                    <li>
+                        <a asp-controller="Catalog"
+                           asp-action="Index"
+                           asp-route-categoryId="@subcategory.Id"
+                           asp-route-roomId="@Model.RoomId">
+                            @subcategory.Name
+                        </a>
+                    </li>
+                }
+            </ul>
+        </li>
+    }
+</ul>
+
+<h2>Кімнати</h2>
+
+<ul>
+    @foreach (var room in Model.Rooms)
+    {
+        <li>
+            <a asp-controller="Catalog"
+               asp-action="Index"
+               asp-route-roomId="@room.Id"
+               asp-route-categoryId="@Model.CategoryId">
+                @room.Name
+            </a>
+        </li>
+    }
+</ul>
+
+<hr />
+
+<h2>Товари</h2>
+
+@if (!Model.Products.Any())
+{
+    <p>Товарів не знайдено.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var product in Model.Products)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card h-100">
+
+                    <img src="@product.ImageUrl"
+                         alt="@product.Name"
+                         class="card-img-top" />
+
+                    <div class="card-body">
+
+                        @if (product.IsFeatured)
+                        {
+                            <span class="badge bg-warning text-dark">
+                                TOP
+                            </span>
+                        }
+
+                        @if (product.HasDiscount)
+                        {
+                            <span class="badge bg-danger">
+                                -@product.DiscountPercentage%
+                            </span>
+                        }
+
+                        <h5>@product.Name</h5>
+
+                        <p>@product.Description</p>
+
+                        <p>
+                            Артикул: @product.ArticleNumber
+                        </p>
+
+                        <p>
+                            Категорія: @product.CategoryName
+                        </p>
+
+                        @if (product.HasDiscount)
+                        {
+                            <del>
+                                @product.OldPrice?.ToString("F2") $
+                            </del>
+                        }
+
+                        <p>
+                            <strong>
+                                @product.Price.ToString("F2") $
+                            </strong>
+                        </p>
+
+                        @if (product.InStock)
+                        {
+                            <p class="text-success">
+                                В наявності
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="text-danger">
+                                Немає в наявності
+                            </p>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
