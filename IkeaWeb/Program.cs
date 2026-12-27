@@ -1,4 +1,5 @@
 using IkeaWeb.Data;
+using IkeaWeb.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,8 @@ builder.Services.AddDbContext<ApplicationContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString(
             "DefaultConnection")));
+
+builder.Services.AddScoped<HomeCatalogService>();
 
 var app = builder.Build();
 
@@ -23,6 +26,7 @@ if (app.Environment.IsDevelopment())
     DbInitializer.Initialize(context);
     CollectionInitializer.Initialize(context);
     ArticleInitializer.Initialize(context);
+    BannerInitializer.Initialize(context);
 }
 
 if (!app.Environment.IsDevelopment())
