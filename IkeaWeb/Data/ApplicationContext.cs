@@ -36,6 +36,8 @@ public class ApplicationContext
 
     public DbSet<ArticleCategory> ArticleCategories { get; set; }
 
+    public DbSet<Banner> Banners { get; set; }
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
@@ -128,5 +130,9 @@ public class ApplicationContext
             .WithMany(c => c.Articles)
             .HasForeignKey(a => a.ArticleCategoryId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Banner>()
+            .HasIndex(b => b.Code)
+            .IsUnique();
     }
 }
