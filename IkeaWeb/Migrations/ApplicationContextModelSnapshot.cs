@@ -16,7 +16,7 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225170442_InitialCreate";
+    public override string LastMigrationId => "20261227145437_AddCollections";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -138,6 +138,68 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ParentId");
 
                 b.ToTable("Categories");
+            });
+
+        modelBuilder.Entity("IkeaWeb.Models.Collection", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ImageUrl")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("IsFeatured")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Slug")
+                    .IsUnique();
+
+                b.ToTable("Collections");
+            });
+
+        modelBuilder.Entity("IkeaWeb.Models.CollectionProduct", b =>
+            {
+                b.Property<int>("CollectionId")
+                    .HasColumnType("int");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("int");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.HasKey("CollectionId", "ProductId");
+
+                b.HasIndex("ProductId");
+
+                b.ToTable("CollectionProducts");
             });
 
         modelBuilder.Entity("IkeaWeb.Models.Color", b =>
@@ -468,6 +530,25 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                 b.Navigation("Parent");
             });
 
+        modelBuilder.Entity("IkeaWeb.Models.CollectionProduct", b =>
+            {
+                b.HasOne("IkeaWeb.Models.Collection", "Collection")
+                    .WithMany("CollectionProducts")
+                    .HasForeignKey("CollectionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("IkeaWeb.Models.Product", "Product")
+                    .WithMany("CollectionProducts")
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Collection");
+
+                b.Navigation("Product");
+            });
+
         modelBuilder.Entity("IkeaWeb.Models.Product", b =>
             {
                 b.HasOne("IkeaWeb.Models.Category", "Category")
@@ -583,6 +664,11 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                 b.Navigation("Subcategories");
             });
 
+        modelBuilder.Entity("IkeaWeb.Models.Collection", b =>
+            {
+                b.Navigation("CollectionProducts");
+            });
+
         modelBuilder.Entity("IkeaWeb.Models.Color", b =>
             {
                 b.Navigation("Products");
@@ -595,6 +681,8 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("IkeaWeb.Models.Product", b =>
             {
+                b.Navigation("CollectionProducts");
+
                 b.Navigation("Images");
 
                 b.Navigation("ProductRooms");

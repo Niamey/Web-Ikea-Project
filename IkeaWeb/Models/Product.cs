@@ -59,4 +59,7 @@ public class Product
 
     public ICollection<ProductRoom> ProductRooms { get; set; }
         = new List<ProductRoom>();
+
+    public ICollection<CollectionProduct> CollectionProducts { get; set; }
+    = new List<CollectionProduct>();
 }

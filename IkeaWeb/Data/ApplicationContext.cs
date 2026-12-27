@@ -28,6 +28,10 @@ public class ApplicationContext
 
     public DbSet<ProductRoom> ProductRooms { get; set; }
 
+    public DbSet<Collection> Collections { get; set; }
+
+    public DbSet<CollectionProduct> CollectionProducts { get; set; }
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
@@ -83,5 +87,28 @@ public class ApplicationContext
             .HasOne(pr => pr.Room)
             .WithMany(r => r.ProductRooms)
             .HasForeignKey(pr => pr.RoomId);
+
+        modelBuilder.Entity<Collection>()
+            .HasIndex(c => c.Slug)
+            .IsUnique();
+
+        modelBuilder.Entity<CollectionProduct>()
+            .HasKey(cp => new
+            {
+                cp.CollectionId,
+                cp.ProductId
+            });
+
+        modelBuilder.Entity<CollectionProduct>()
+            .HasOne(cp => cp.Collection)
+            .WithMany(c => c.CollectionProducts)
+            .HasForeignKey(cp => cp.CollectionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<CollectionProduct>()
+            .HasOne(cp => cp.Product)
+            .WithMany(p => p.CollectionProducts)
+            .HasForeignKey(cp => cp.ProductId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
