@@ -1,0 +1,161 @@
+﻿@model IkeaWeb.ViewModels.Stores.StoresIndexViewModel
+
+@{
+    ViewData["Title"] = "Знайдіть свій магазин";
+}
+
+<h1>Знайдіть свій магазин</h1>
+
+<p class="text-muted">
+    Демонстраційні магазини навчального проєкту.
+</p>
+
+@if (Model.SelectedStore != null)
+{
+    <div class="alert alert-success">
+
+        <p>
+            Ваш магазин:
+            <strong>@Model.SelectedStore.Name</strong>
+        </p>
+
+        <form asp-controller="Stores"
+              asp-action="ClearSelection"
+              method="post">
+
+            <button type="submit"
+                    class="btn btn-outline-secondary">
+
+                Скинути вибір
+
+            </button>
+
+        </form>
+
+    </div>
+}
+
+<form asp-controller="Stores"
+      asp-action="Index"
+      method="get"
+      class="mb-4">
+
+    <div class="input-group">
+
+        <input type="search"
+               name="search"
+               value="@Model.Search"
+               maxlength="100"
+               class="form-control"
+               placeholder="Введіть місто або адресу" />
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            Пошук
+
+        </button>
+
+        <a asp-controller="Stores"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Скинути
+
+        </a>
+
+    </div>
+
+</form>
+
+@if (!Model.Stores.Any())
+{
+    <p>Магазинів не знайдено.</p>
+}
+else
+{
+    <div class="row">
+
+        @foreach (var store in Model.Stores)
+        {
+            <div class="col-md-6 mb-4">
+
+                <div class="card h-100">
+
+                    <img src="@store.ImageUrl"
+                         alt="@store.Name"
+                         class="card-img-top" />
+
+                    <div class="card-body">
+
+                        <h3>@store.City</h3>
+
+                        <p>@store.Name</p>
+
+                        <p>
+                            Адреса:
+                            @(store.Address ?? "Буде уточнено")
+                        </p>
+
+                        <p>
+                            Поштовий індекс:
+                            @(store.PostalCode ?? "Буде уточнено")
+                        </p>
+
+                        <p>
+                            Час відкриття:
+                            @store.OpeningTime.ToString("HH:mm")
+                        </p>
+
+                        <p>
+                            Час закриття:
+                            @(store.ClosingTime?.ToString("HH:mm")
+                                ?? "Буде уточнено")
+                        </p>
+
+                        <a asp-controller="Stores"
+                           asp-action="Details"
+                           asp-route-id="@store.Id"
+                           class="btn btn-outline-primary mb-2">
+
+                            Перейти на сторінку магазину
+
+                        </a>
+
+                        @if (Model.SelectedStore?.Id == store.Id)
+                        {
+                            <p class="text-success">
+
+                                Магазин обрано
+
+                            </p>
+                        }
+                        else
+                        {
+                            <form asp-controller="Stores"
+                                  asp-action="SelectStore"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@store.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+
+                                    Обрати
+
+                                </button>
+
+                            </form>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+}

@@ -13,6 +13,8 @@ builder.Services.AddDbContext<ApplicationContext>(options =>
 
 builder.Services.AddScoped<HomeCatalogService>();
 
+builder.Services.AddScoped<StoreSelectionService>();
+
 var app = builder.Build();
 
 
@@ -27,6 +29,7 @@ if (app.Environment.IsDevelopment())
     CollectionInitializer.Initialize(context);
     ArticleInitializer.Initialize(context);
     BannerInitializer.Initialize(context);
+    StoreInitializer.Initialize(context);
 }
 
 if (!app.Environment.IsDevelopment())
