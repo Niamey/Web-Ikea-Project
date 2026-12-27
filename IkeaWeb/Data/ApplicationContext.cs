@@ -32,6 +32,10 @@ public class ApplicationContext
 
     public DbSet<CollectionProduct> CollectionProducts { get; set; }
 
+    public DbSet<Article> Articles { get; set; }
+
+    public DbSet<ArticleCategory> ArticleCategories { get; set; }
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
@@ -110,5 +114,19 @@ public class ApplicationContext
             .WithMany(p => p.CollectionProducts)
             .HasForeignKey(cp => cp.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ArticleCategory>()
+            .HasIndex(c => c.Slug)
+            .IsUnique();
+
+        modelBuilder.Entity<Article>()
+            .HasIndex(a => a.Slug)
+            .IsUnique();
+
+        modelBuilder.Entity<Article>()
+            .HasOne(a => a.ArticleCategory)
+            .WithMany(c => c.Articles)
+            .HasForeignKey(a => a.ArticleCategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

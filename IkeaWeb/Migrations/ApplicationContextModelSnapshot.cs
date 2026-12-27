@@ -16,7 +16,7 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227145437_AddCollections";
+    public override string LastMigrationId => "20261227153254_AddContent";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -111,6 +111,86 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                     .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("IkeaWeb.Models.Article", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("ArticleCategoryId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("ImageUrl")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<bool>("IsPublished")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime>("PublishedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("Summary")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ArticleCategoryId");
+
+                b.HasIndex("Slug")
+                    .IsUnique();
+
+                b.ToTable("Articles");
+            });
+
+        modelBuilder.Entity("IkeaWeb.Models.ArticleCategory", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Slug")
+                    .IsUnique();
+
+                b.ToTable("ArticleCategories");
             });
 
         modelBuilder.Entity("IkeaWeb.Models.Category", b =>
@@ -520,6 +600,17 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("IkeaWeb.Models.Article", b =>
+            {
+                b.HasOne("IkeaWeb.Models.ArticleCategory", "ArticleCategory")
+                    .WithMany("Articles")
+                    .HasForeignKey("ArticleCategoryId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("ArticleCategory");
+            });
+
         modelBuilder.Entity("IkeaWeb.Models.Category", b =>
             {
                 b.HasOne("IkeaWeb.Models.Category", "Parent")
@@ -655,6 +746,11 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("IkeaWeb.Models.ArticleCategory", b =>
+            {
+                b.Navigation("Articles");
             });
 
         modelBuilder.Entity("IkeaWeb.Models.Category", b =>
