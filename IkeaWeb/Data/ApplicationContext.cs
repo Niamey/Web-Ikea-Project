@@ -38,6 +38,8 @@ public class ApplicationContext
 
     public DbSet<Banner> Banners { get; set; }
 
+    public DbSet<Store> Stores { get; set; }
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
@@ -133,6 +135,10 @@ public class ApplicationContext
 
         modelBuilder.Entity<Banner>()
             .HasIndex(b => b.Code)
+            .IsUnique();
+
+        modelBuilder.Entity<Store>()
+            .HasIndex(s => s.Code)
             .IsUnique();
     }
 }
