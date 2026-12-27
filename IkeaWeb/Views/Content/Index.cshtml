@@ -1,0 +1,92 @@
+﻿@model IkeaWeb.ViewModels.Content.ContentIndexViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+
+<p>@Model.Description</p>
+
+<nav class="mb-4">
+
+    <a asp-controller="Content"
+       asp-action="Index"
+       class="btn btn-outline-primary mb-2">
+
+        Усі статті
+
+    </a>
+
+    @foreach (var category in Model.Categories)
+    {
+        <a asp-controller="Content"
+           asp-action="Index"
+           asp-route-category="@category.Slug"
+           class="btn btn-outline-primary mb-2">
+
+            @category.Name
+
+        </a>
+    }
+
+</nav>
+
+<hr />
+
+@if (!Model.Articles.Any())
+{
+    <p>У цьому розділі поки немає статей.</p>
+}
+else
+{
+    <div class="row">
+
+        @foreach (var article in Model.Articles)
+        {
+            <div class="col-md-4 mb-4">
+
+                <div class="card h-100">
+
+                    <a asp-controller="Content"
+                       asp-action="Details"
+                       asp-route-slug="@article.Slug">
+
+                        <img src="@article.ImageUrl"
+                             alt="@article.Title"
+                             class="card-img-top" />
+
+                    </a>
+
+                    <div class="card-body">
+
+                        <p class="text-muted">
+                            @article.CategoryName
+                        </p>
+
+                        <h3>@article.Title</h3>
+
+                        <p>@article.Summary</p>
+
+                        <p class="text-muted">
+                            @article.PublishedAt.ToString("dd.MM.yyyy")
+                        </p>
+
+                        <a asp-controller="Content"
+                           asp-action="Details"
+                           asp-route-slug="@article.Slug"
+                           class="btn btn-outline-primary">
+
+                            Читати далі
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+}
