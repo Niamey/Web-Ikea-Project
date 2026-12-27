@@ -21,6 +21,7 @@ if (app.Environment.IsDevelopment())
         .GetRequiredService<ApplicationContext>();
 
     DbInitializer.Initialize(context);
+    CollectionInitializer.Initialize(context);
 }
 
 if (!app.Environment.IsDevelopment())
