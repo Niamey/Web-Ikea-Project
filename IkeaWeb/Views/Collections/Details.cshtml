@@ -1,0 +1,130 @@
+﻿@model IkeaWeb.ViewModels.Collections.CollectionDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Collection.Name;
+}
+
+<a asp-controller="Collections"
+   asp-action="Index">
+
+    Усі колекції
+
+</a>
+
+<hr />
+
+<div class="row mb-4">
+
+    <div class="col-md-5">
+
+        <img src="@Model.Collection.ImageUrl"
+             alt="@Model.Collection.Name"
+             class="img-fluid rounded" />
+
+    </div>
+
+    <div class="col-md-7">
+
+        <h1>@Model.Collection.Name</h1>
+
+        <p>@Model.Collection.Description</p>
+
+        <p>
+            Товарів у колекції:
+            @Model.Collection.ProductCount
+        </p>
+
+    </div>
+
+</div>
+
+<h2>Товари з одного набору</h2>
+
+@if (!Model.Products.Any())
+{
+    <p>У цій колекції поки немає товарів.</p>
+}
+else
+{
+    <div class="row">
+
+        @foreach (var product in Model.Products)
+        {
+            <div class="col-md-3 mb-4">
+
+                <div class="card h-100">
+
+                    <a asp-controller="Products"
+                       asp-action="Details"
+                       asp-route-id="@product.Id">
+
+                        <img src="@product.ImageUrl"
+                             alt="@product.Name"
+                             class="card-img-top" />
+
+                    </a>
+
+                    <div class="card-body">
+
+                        <h5>
+
+                            <a asp-controller="Products"
+                               asp-action="Details"
+                               asp-route-id="@product.Id">
+
+                                @product.Name
+
+                            </a>
+
+                        </h5>
+
+                        <p>@product.Description</p>
+
+                        @if (product.HasDiscount)
+                        {
+                            <del>
+                                @(product.OldPrice?.ToString("F2")) $
+                            </del>
+
+                            <span class="badge bg-danger">
+                                -@(product.DiscountPercentage)%
+                            </span>
+                        }
+
+                        <p>
+                            <strong>
+                                @product.Price.ToString("F2") $
+                            </strong>
+                        </p>
+
+                        @if (product.InStock)
+                        {
+                            <p class="text-success">
+                                В наявності
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="text-danger">
+                                Немає в наявності
+                            </p>
+                        }
+
+                        <a asp-controller="Products"
+                           asp-action="Details"
+                           asp-route-id="@product.Id"
+                           class="btn btn-outline-primary">
+
+                            Детальніше
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+}
