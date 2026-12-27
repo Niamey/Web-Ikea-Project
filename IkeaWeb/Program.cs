@@ -22,6 +22,7 @@ if (app.Environment.IsDevelopment())
 
     DbInitializer.Initialize(context);
     CollectionInitializer.Initialize(context);
+    ArticleInitializer.Initialize(context);
 }
 
 if (!app.Environment.IsDevelopment())
