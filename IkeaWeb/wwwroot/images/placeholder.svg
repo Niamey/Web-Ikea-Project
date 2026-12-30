@@ -1,0 +1,27 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg"
+     width="600"
+     height="600"
+     viewBox="0 0 600 600">
+
+    <rect width="600" height="600" fill="#F5F5F5"/>
+
+    <rect x="200" y="160"
+          width="200" height="200"
+          rx="12"
+          fill="none"
+          stroke="#AAAAAA"
+          stroke-width="4"/>
+
+    <circle cx="260" cy="220" r="20" fill="#AAAAAA"/>
+
+    <path d="M210 340 L280 260 L330 310 L390 240 L390 350 Z"
+          fill="#CCCCCC"/>
+
+    <text x="300" y="420"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="24"
+          fill="#777777">
+        Product image
+    </text>
+</svg>

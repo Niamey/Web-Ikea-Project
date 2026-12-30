@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="IkeaWeb.Tests/IkeaWeb.Tests.csproj" />
   <Project Path="IkeaWeb/IkeaWeb.csproj" />
 </Solution>

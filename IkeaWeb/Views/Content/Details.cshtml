@@ -1,0 +1,75 @@
+﻿@model IkeaWeb.ViewModels.Content.ArticleViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<nav>
+
+    <a asp-controller="Content"
+       asp-action="Index">
+
+        Усі статті
+
+    </a>
+
+    /
+
+    <a asp-controller="Content"
+       asp-action="Index"
+       asp-route-category="@Model.CategorySlug">
+
+        @Model.CategoryName
+
+    </a>
+
+</nav>
+
+<hr />
+
+<article>
+
+    <h1>@Model.Title</h1>
+
+    <p class="text-muted">
+        Опубліковано:
+        @Model.PublishedAt.ToString("dd.MM.yyyy")
+    </p>
+
+    <p class="lead">
+        @Model.Summary
+    </p>
+
+    <img src="@Model.ImageUrl"
+         alt="@Model.Title"
+         class="img-fluid rounded mb-4"
+         width="500" />
+
+    @foreach (var paragraph in Model.Body.Split(
+        '\n',
+        StringSplitOptions.RemoveEmptyEntries |
+        StringSplitOptions.TrimEntries))
+    {
+        <p>@paragraph</p>
+    }
+
+</article>
+
+<hr />
+
+<a asp-controller="Content"
+   asp-action="Index"
+   asp-route-category="@Model.CategorySlug"
+   class="btn btn-outline-secondary">
+
+    Повернутися до категорії
+
+</a>
+
+<a asp-controller="Catalog"
+   asp-action="Index"
+   class="btn btn-primary">
+
+    Переглянути товари
+
+</a>

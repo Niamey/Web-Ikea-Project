@@ -1,0 +1,474 @@
+﻿@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model IkeaWeb.ViewModels.Catalog.CatalogViewModel
+
+@{
+    ViewData["Title"] = "Каталог товарів";
+
+    var routeValues = new Dictionary<string, string>();
+
+    if (!string.IsNullOrWhiteSpace(Model.Search))
+    {
+        routeValues["search"] = Model.Search;
+    }
+
+    if (Model.CategoryId.HasValue)
+    {
+        routeValues["categoryId"] =
+            Model.CategoryId.Value.ToString();
+    }
+
+    if (Model.RoomId.HasValue)
+    {
+        routeValues["roomId"] =
+            Model.RoomId.Value.ToString();
+    }
+
+    if (Model.ColorId.HasValue)
+    {
+        routeValues["colorId"] =
+            Model.ColorId.Value.ToString();
+    }
+
+    if (Model.MaterialId.HasValue)
+    {
+        routeValues["materialId"] =
+            Model.MaterialId.Value.ToString();
+    }
+
+    if (Model.MinPrice.HasValue)
+    {
+        routeValues["minPrice"] =
+            Model.MinPrice.Value.ToString(
+                CultureInfo.InvariantCulture);
+    }
+
+    if (Model.MaxPrice.HasValue)
+    {
+        routeValues["maxPrice"] =
+            Model.MaxPrice.Value.ToString(
+                CultureInfo.InvariantCulture);
+    }
+
+    if (Model.InStockOnly)
+    {
+        routeValues["inStockOnly"] = "true";
+    }
+
+    routeValues["sortBy"] = Model.SortBy;
+}
+
+<h1>Каталог товарів</h1>
+
+<form asp-controller="Catalog"
+      asp-action="Index"
+      method="get">
+
+    <div asp-validation-summary="All"
+         class="text-danger">
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-12">
+
+            <label asp-for="Search"
+                   class="form-label">
+                Пошук
+            </label>
+
+            <div data-search-suggestions
+                 data-suggestions-url="@Url.Action("Suggestions", "Search")">
+
+                <input asp-for="Search"
+                       class="form-control"
+                       autocomplete="off"
+                       maxlength="100"
+                       placeholder="Назва товару або артикул"
+                       aria-controls="catalog-search-results" />
+
+                <div data-search-status
+                     class="small text-muted"
+                     role="status">
+                </div>
+
+                <ul id="catalog-search-results"
+                    data-search-results
+                    class="list-unstyled border rounded"
+                    hidden>
+                </ul>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="CategoryId"
+                   class="form-label">
+                Категорія
+            </label>
+
+            <select asp-for="CategoryId"
+                    class="form-select">
+
+                <option value="">
+                    Усі категорії
+                </option>
+
+                @foreach (var category in Model.Categories
+                    .Where(c => c.ParentId == null))
+                {
+                    <optgroup label="@category.Name">
+
+                        <option value="@category.Id">
+                            Усі товари — @category.Name
+                        </option>
+
+                        @foreach (var subcategory in Model.Categories
+                            .Where(c => c.ParentId == category.Id))
+                        {
+                            <option value="@subcategory.Id">
+                                @subcategory.Name
+                            </option>
+                        }
+
+                    </optgroup>
+                }
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="RoomId"
+                   class="form-label">
+                Кімната
+            </label>
+
+            <select asp-for="RoomId"
+                    asp-items="@(new SelectList(Model.Rooms, "Id", "Name"))"
+                    class="form-select">
+
+                <option value="">Усі кімнати</option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="ColorId"
+                   class="form-label">
+                Колір
+            </label>
+
+            <select asp-for="ColorId"
+                    asp-items="@(new SelectList(Model.Colors, "Id", "Name"))"
+                    class="form-select">
+
+                <option value="">Усі кольори</option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="MaterialId"
+                   class="form-label">
+                Матеріал
+            </label>
+
+            <select asp-for="MaterialId"
+                    asp-items="@(new SelectList(Model.Materials, "Id", "Name"))"
+                    class="form-select">
+
+                <option value="">Усі матеріали</option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="MinPrice"
+                   class="form-label">
+                Ціна від
+            </label>
+
+            <input asp-for="MinPrice"
+                   type="number"
+                   min="0"
+                   step="0.01"
+                   class="form-control" />
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="MaxPrice"
+                   class="form-label">
+                Ціна до
+            </label>
+
+            <input asp-for="MaxPrice"
+                   type="number"
+                   min="0"
+                   step="0.01"
+                   class="form-control" />
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label asp-for="SortBy"
+                   class="form-label">
+                Сортування
+            </label>
+
+            <select asp-for="SortBy"
+                    class="form-select">
+
+                <option value="name">
+                    За назвою
+                </option>
+
+                <option value="price_asc">
+                    Від дешевих до дорогих
+                </option>
+
+                <option value="price_desc">
+                    Від дорогих до дешевих
+                </option>
+
+                <option value="popular">
+                    За популярністю
+                </option>
+
+                <option value="newest">
+                    Спочатку новинки
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="form-check mt-4">
+
+                <input asp-for="InStockOnly"
+                       class="form-check-input" />
+
+                <label asp-for="InStockOnly"
+                       class="form-check-label">
+
+                    Тільки в наявності
+
+                </label>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="mt-3">
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            Застосувати
+
+        </button>
+
+        <a asp-controller="Catalog"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Скинути фільтри
+
+        </a>
+
+    </div>
+
+</form>
+
+<hr />
+
+<p>
+    Знайдено товарів: @Model.TotalProducts
+</p>
+
+@if (!Model.Products.Any())
+{
+    <div class="alert alert-info">
+
+        Товарів за заданими параметрами не знайдено.
+
+    </div>
+}
+else
+{
+    <div class="row">
+
+        @foreach (var product in Model.Products)
+        {
+            <div class="col-md-3 mb-4">
+
+                <div class="card h-100">
+
+                    <a asp-controller="Products"
+                       asp-action="Details"
+                       asp-route-id="@product.Id">
+
+                        <img src="@product.ImageUrl"
+                             alt="@product.Name"
+                             class="card-img-top" />
+
+                    </a>
+
+                    <div class="card-body">
+
+                        @if (product.IsFeatured)
+                        {
+                            <span class="badge bg-warning text-dark">
+                                TOP
+                            </span>
+                        }
+
+                        @if (product.HasDiscount)
+                        {
+                            <span class="badge bg-danger">
+                                -@(product.DiscountPercentage)%
+                            </span>
+                        }
+
+                        <h5>
+
+                            <a asp-controller="Products"
+                               asp-action="Details"
+                               asp-route-id="@product.Id">
+
+                                @product.Name
+
+                            </a>
+
+                        </h5>
+
+                        <p>@product.Description</p>
+
+                        <p>
+                            Артикул: @product.ArticleNumber
+                        </p>
+
+                        <p>
+                            Категорія: @product.CategoryName
+                        </p>
+
+                        @if (product.HasDiscount)
+                        {
+                            <del>
+                                @(product.OldPrice?.ToString("F2")) $
+                            </del>
+                        }
+
+                        <p>
+                            <strong>
+                                @product.Price.ToString("F2") $
+                            </strong>
+                        </p>
+
+                        @if (product.InStock)
+                        {
+                            <p class="text-success">
+                                В наявності
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="text-danger">
+                                Немає в наявності
+                            </p>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4"
+             aria-label="Сторінки каталогу">
+
+            <ul class="pagination justify-content-center">
+
+                @if (Model.HasPreviousPage)
+                {
+                    var previousRoutes =
+                        new Dictionary<string, string>(routeValues)
+                        {
+                            ["page"] = (Model.Page - 1).ToString()
+                        };
+
+                    <li class="page-item">
+
+                        <a asp-controller="Catalog"
+                           asp-action="Index"
+                           asp-all-route-data="@previousRoutes"
+                           class="page-link">
+
+                            Попередня
+
+                        </a>
+
+                    </li>
+                }
+
+                <li class="page-item active">
+
+                    <span class="page-link">
+                        @Model.Page / @Model.TotalPages
+                    </span>
+
+                </li>
+
+                @if (Model.HasNextPage)
+                {
+                    var nextRoutes =
+                        new Dictionary<string, string>(routeValues)
+                        {
+                            ["page"] = (Model.Page + 1).ToString()
+                        };
+
+                    <li class="page-item">
+
+                        <a asp-controller="Catalog"
+                           asp-action="Index"
+                           asp-all-route-data="@nextRoutes"
+                           class="page-link">
+
+                            Наступна
+
+                        </a>
+
+                    </li>
+                }
+
+            </ul>
+
+        </nav>
+    }
+}
+
+<script src="~/js/catalog-search.js"
+        asp-append-version="true"
+        defer>
+</script>

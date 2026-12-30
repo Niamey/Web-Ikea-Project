@@ -1,0 +1,69 @@
+﻿@model List<IkeaWeb.ViewModels.Collections.CollectionCardViewModel>
+
+@{
+    ViewData["Title"] = "Колекції";
+}
+
+<h1>Колекції товарів</h1>
+
+<p>Тематичні набори для вашого дому.</p>
+
+@if (!Model.Any())
+{
+    <p>Колекцій поки немає.</p>
+}
+else
+{
+    <div class="row">
+
+        @foreach (var collection in Model)
+        {
+            <div class="col-md-6 mb-4">
+
+                <div class="card h-100">
+
+                    <a asp-controller="Collections"
+                       asp-action="Details"
+                       asp-route-id="@collection.Id">
+
+                        <img src="@collection.ImageUrl"
+                             alt="@collection.Name"
+                             class="card-img-top" />
+
+                    </a>
+
+                    <div class="card-body">
+
+                        @if (collection.IsFeatured)
+                        {
+                            <span class="badge bg-warning text-dark">
+                                Рекомендуємо
+                            </span>
+                        }
+
+                        <h3>@collection.Name</h3>
+
+                        <p>@collection.Description</p>
+
+                        <p>
+                            Товарів: @collection.ProductCount
+                        </p>
+
+                        <a asp-controller="Collections"
+                           asp-action="Details"
+                           asp-route-id="@collection.Id"
+                           class="btn btn-primary">
+
+                            Переглянути колекцію
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+}
